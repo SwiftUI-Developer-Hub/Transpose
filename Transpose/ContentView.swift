@@ -1,3 +1,10 @@
+//
+//  ContentView.swift
+//  Transpose
+//
+//  Created by BAproduction on 12/2/26.
+//
+
 import SwiftUI
 
 struct ContentView: View {
@@ -10,15 +17,32 @@ struct ContentView: View {
         return MusicKey.chromatic(minor: keyMode == .minor)[newPitch]
     }
 
+    private var modeSelection: Binding<KeyMode> {
+        Binding(
+            get: { keyMode },
+            set: { newMode in
+                let targetPitch = key.pitch
+                if newMode == .major {
+                    key = MusicKey.majors.first { $0.pitch == targetPitch } ?? MusicKey.majors[0]
+                } else {
+                    key = MusicKey.minors.first { $0.pitch == targetPitch } ?? MusicKey.minors[0]
+                }
+                keyMode = newMode
+            }
+        )
+    }
+
     private func title(_ k: MusicKey) -> String {
         k.isMinor ? "\(String(k.name.dropLast()))m" : k.name
     }
 
-    private func label(_ n: Int) -> String { n > 0 ? "+\(n)" : "\(n)" }
+    private func label(_ n: Int) -> String {
+        n > 0 ? "+\(n)" : "\(n)"
+    }
 
     var body: some View {
         VStack(spacing: 10) {
-            Picker("Mode", selection: $keyMode) {
+            Picker("Mode", selection: modeSelection) {
                 ForEach(KeyMode.allCases) { item in
                     Text(item.rawValue).tag(item)
                 }
@@ -28,10 +52,8 @@ struct ContentView: View {
             Divider()
             row("Key", icon: "music.note") {
                 Picker("Key", selection: $key) {
-                    if keyMode == .major {
-                        ForEach(MusicKey.majors) { Text(title($0)).tag($0) }
-                    } else {
-                        ForEach(MusicKey.minors) { Text(title($0)).tag($0) }
+                    ForEach(keyMode == .major ? MusicKey.majors : MusicKey.minors) {
+                        Text(title($0)).tag($0)
                     }
                 }
             }
@@ -48,18 +70,12 @@ struct ContentView: View {
         .padding(15)
         .frame(width: 200)
         .fontDesign(.monospaced)
-        .onChange(of: keyMode) { _, newMode in
-            let targetPitch = key.pitch
-            if newMode == .major {
-                key = MusicKey.majors.first { $0.pitch == targetPitch } ?? MusicKey.majors[0]
-            } else {
-                key = MusicKey.minors.first { $0.pitch == targetPitch } ?? MusicKey.minors[0]
-            }
-        }
     }
 
     private func row<Content: View>(
-        _ name: String, icon: String, @ViewBuilder content: () -> Content
+        _ name: String,
+        icon: String,
+        @ViewBuilder content: () -> Content
     ) -> some View {
         HStack(spacing: 8) {
             Image(systemName: icon)
