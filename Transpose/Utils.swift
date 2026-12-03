@@ -8,6 +8,13 @@
 import SwiftUI
 import Foundation
 
+enum KeyMode: String, CaseIterable, Identifiable {
+    case major = "Major"
+    case minor = "Minor"
+
+    var id: Self { self }
+}
+
 enum Accidental: String, CaseIterable, Identifiable {
     case sharps = "Sharps (#)"
     case flats = "Flats (b)"
